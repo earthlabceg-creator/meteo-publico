@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meteorologia da Serra da Estrela | REMONSTAR</title>
+<meta name="description" content="Dados meteorológicos provisórios da estação do Planalto, Serra da Estrela. Projeto REMONSTAR.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 27 12 9l6 9 4-6 8 15z' fill='%23257de0'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--pg:#eef2f4;--sf:#fff;--tx:#191919;--t2:#5b6468;--gr:#e3e8ea;--ax:#b9c2c6;--s1:#257de0;--s2:#f47230;--wbg:#fff4d6;--wtx:#5c4300}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--pg:#101314;--sf:#191919;--tx:#efefef;--t2:#a3abaf;--gr:#2b2f31;--ax:#4c5356;--s1:#338ced;--s2:#e76624;--wbg:#3a2e0c;--wtx:#ffe6a3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding-top:36px}
+h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.015em;text-wrap:balance}
+header p{margin:8px 0 0;color:var(--t2);max-width:65ch}
+h2{font-size:1rem;margin:0;font-weight:600}
+a{color:inherit;text-underline-offset:3px}
+.now{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:20px 28px;margin:28px 0 8px;align-items:end}
+.now div span{display:block;color:var(--t2);font-size:.88rem}
+.now b{font-size:1.65rem;font-weight:600;line-height:1.2}
+.now .hero b{font-size:clamp(3.2rem,9vw,4.6rem);line-height:1;letter-spacing:-.03em}
+.now small{font-size:.9rem;font-weight:400;color:var(--t2)}
+#hora{color:var(--t2);margin:0 0 20px}
+.aviso{background:var(--wbg);color:var(--wtx);padding:12px 16px;border-radius:8px;margin:0 0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 16px}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:4px}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+label{cursor:pointer}
+label input{position:absolute;opacity:0}
+label span{display:block;padding:8px 14px;border-radius:6px;color:var(--t2)}
+label input:checked+span{background:var(--tx);color:var(--pg);font-weight:600}
+label input:focus-visible+span,a:focus-visible,summary:focus-visible,svg:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0;background:var(--sf);border-radius:10px;padding:16px 16px 10px;min-width:0;position:relative}
+figure.w{grid-column:1/-1}
+figcaption{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+figcaption p{margin:0;color:var(--t2);font-size:.88rem}
+.key i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin:0 6px 0 12px}
+svg{display:block;width:100%;touch-action:pan-y}
+svg text{fill:var(--t2);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--tx);color:var(--sf);border-radius:6px;padding:6px 10px;font-size:.85rem;line-height:1.4;white-space:nowrap;z-index:2}
+.tip strong{font-size:1rem}
+.none{position:absolute;inset:50% 0 auto;text-align:center;color:var(--t2);margin:0}
+details{background:var(--sf);border-radius:10px;padding:14px 16px;margin-top:16px}
+summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto;max-height:420px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--gr);white-space:nowrap}
+th{position:sticky;top:0;background:var(--sf);color:var(--t2);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+footer{padding-top:28px;padding-bottom:48px;color:var(--t2);font-size:.92rem}
+footer p{max-width:70ch;margin:0 0 10px}
+@media (max-width:760px){.now{grid-template-columns:1fr 1fr}.now .hero{grid-column:1/-1}.charts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meteorologia da Serra da Estrela</h1>
+  <p>Estação do Planalto, projeto REMONSTAR. Registos de 10 em 10 minutos.</p>
+</header>
+<main>
+  <section class="now" id="now" aria-label="Última leitura"></section>
+  <p id="hora">A carregar os dados…</p>
+  <p class="aviso" id="aviso" role="status" hidden></p>
+  <div class="bar">
+    <fieldset id="per"><legend>Período</legend>
+      <label><input type="radio" name="p" value="1"><span>24 horas</span></label>
+      <label><input type="radio" name="p" value="3"><span>3 dias</span></label>
+      <label><input type="radio" name="p" value="7" checked><span>7 dias</span></label>
+    </fieldset>
+    <a href="dados/planalto.csv" download>Descarregar dados (CSV)</a>
+  </div>
+  <section class="charts" id="charts" aria-label="Gráficos"></section>
+  <details id="det"><summary>Ver valores em tabela</summary><div class="scroll" tabindex="0"><table id="tab"></table></div></details>
+</main>
+<footer>
+  <p><strong>Dados provisórios, não validados.</strong> Podem conter erros ou falhas e não devem ser usados para decisões de segurança.</p>
+  <p>As horas são as do relógio da estação. Quando não há vento registado, a direção não é mostrada.</p>
+</footer>
+<script>
+"use strict";
+const C={T:"TempAmb_Avg",H:"HumRel_Avg",V:"VVento_AVG",D:"DVento_AVG",R:"Rajada",P:"Precip_Tot"};
+const NS="http://www.w3.org/2000/svg",H=3600e3,$=i=>document.getElementById(i);
+const nf=(v,d=1)=>v==null?"–":v.toLocaleString("pt-PT",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fd=(t,o)=>new Date(t).toLocaleString("pt-PT",{timeZone:"UTC",...o});
+const quando=t=>fd(t,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const RUMOS=["N","NE","E","SE","S","SO","O","NO"],rumo=g=>RUMOS[Math.round(g/45)%8];
+let dados=[],vista=[];
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const h=(n,t,p)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;p&&p.append(e);return e};
+
+function ler(txt){
+  const l=txt.trim().split(/\r?\n/).map(x=>x.split(",")),c=l[0];
+  return l.slice(1).map(r=>{
+    const o={t:Date.parse(r[0].replace(" ","T")+"Z")};
+    for(const k in C){const s=r[c.indexOf(C[k])],v=s===undefined||s===""?NaN:Number(s);o[k]=Number.isFinite(v)?v:null}
+    if(!(o.V>0))o.D=null;
+    return o;
+  }).filter(o=>Number.isFinite(o.t)).sort((a,b)=>a.t-b.t);
+}
+function escala(a,b,n){
+  const r=(b-a)||1,p=10**Math.floor(Math.log10(r/n)),s=[1,2,5,10].map(x=>x*p).find(x=>r/x<=n);
+  const y0=Math.floor(a/s)*s,y1=Math.ceil(b/s)*s||s,t=[];
+  for(let v=y0;v<=y1+s/1e6;v+=s)t.push(+v.toFixed(6));
+  return {y0,y1,t,d:s<1?Math.ceil(-Math.log10(s)):0};
+}
+const G=[
+ {id:"temp",tit:"Temperatura do ar",un:"°C",w:1,s:[["T","Temperatura","--s1"]]},
+ {id:"vento",tit:"Vento",un:"m/s",min0:1,s:[["V","Média","--s1"],["R","Rajada","--s2"]]},
+ {id:"dir",tit:"Direção do vento",un:"°",pts:1,s:[["D","Direção","--s1"]],vazio:"Sem vento registado neste período"},
+ {id:"hum",tit:"Humidade relativa",un:"%",fix:[0,100],s:[["H","Humidade","--s1"]]},
+ {id:"prec",tit:"Precipitação por hora",un:"mm",bar:1,s:[["P","Precipitação","--s1"]]}];
+
+for(const g of G){
+  const f=h("figure",null,$("charts"));if(g.w)f.className="w";
+  const c=h("figcaption",null,f);h("h2",`${g.tit} (${g.un})`,c);g.res=h("p","",c);
+  if(g.s.length>1){g.res.className="key";for(const s of g.s){const i=h("i",null,g.res);i.style.background=`var(${s[2]})`;g.res.append(s[1])}}
+  g.svg=el("svg",{role:"img",tabindex:0},f);g.tip=h("div",null,f);g.tip.className="tip";g.tip.hidden=true;g.fig=f;
+  g.svg.addEventListener("pointermove",e=>mostrar(g,e.clientX-g.svg.getBoundingClientRect().left));
+  const sair=()=>{g.tip.hidden=true;g.mira&&g.mira.replaceChildren();g.i=null};
+  g.svg.addEventListener("pointerleave",sair);g.svg.addEventListener("blur",sair);
+  g.svg.addEventListener("keydown",e=>{
+    const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!g.L?.length)return;e.preventDefault();
+    ponto(g,Math.max(0,Math.min(g.L.length-1,(g.i??g.L.length-1)+d)));});
+}
+function porHora(v){
+  const m=new Map();
+  // cada registo cobre os 10 minutos anteriores
+  for(const o of v){const k=Math.floor((o.t-1)/H)*H;if(!m.has(k))m.set(k,{t:k,P:null});if(o.P!=null)m.get(k).P=(m.get(k).P||0)+o.P}
+  return [...m.values()];
+}
+function desenhar(g,x0,x1){
+  const W=g.svg.clientWidth||400,A=g.w?270:210,m={l:40,r:g.w?52:14,t:12,b:26};
+  g.svg.setAttribute("viewBox",`0 0 ${W} ${A}`);g.svg.style.height=A+"px";g.svg.replaceChildren();
+  g.L=g.bar?porHora(vista):vista;g.tip.hidden=true;g.i=null;
+  const vals=g.L.flatMap(o=>g.s.map(s=>o[s[0]])).filter(v=>v!=null);
+  g.fig.querySelector(".none")?.remove();
+  let e;
+  if(g.pts)e={y0:0,y1:360,t:[0,90,180,270,360],d:0};
+  else if(g.fix)e={y0:0,y1:100,t:[0,25,50,75,100],d:0};
+  else{const z=g.min0||g.bar;let a=z?0:Math.min(...vals),b=Math.max(...vals,z?1:-1/0);if(!vals.length){a=0;b=1}if(a===b)b=a+1;e=escala(a,b,4)}
+  const X=t=>m.l+(t-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>A-m.b-(v-e.y0)/(e.y1-e.y0)*(A-m.t-m.b);
+  g.X=X;g.Y=Y;g.A=A;g.W=W;g.m=m;
+  for(const v of e.t){
+    el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v===0&&!g.pts?"var(--ax)":"var(--gr)"},g.svg);
+    el("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end"},g.svg).textContent=g.pts?["N","E","S","O","N"][v/90]:nf(v,e.d);
+  }
+  const dias=(x1-x0)/(24*H),passo=dias<=1.1?(W<430?6:3)*H:dias<=3.1?(W<430?24:12)*H:(W<430?48:24)*H;
+  for(let t=Math.ceil(x0/passo)*passo;t<=x1;t+=passo){
+    const x=X(t);if(x>W-m.r-12||x<m.l+8)continue;
+    el("text",{x,y:A-6,"text-anchor":"middle"},g.svg).textContent=t%(24*H)?fd(t,{hour:"2-digit",minute:"2-digit"}):fd(t,{day:"numeric",month:"short"}).replace(/ de |\./g," ").trim();
+  }
+  if(!vals.length){const n=h("p",g.vazio||"Sem dados neste período",g.fig);n.className="none"}
+  if(g.bar){
+    const w=Math.max(1,Math.min(24,X(H)-X(0)-2));
+    for(const o of g.L)if(o.P>0){const x=X(o.t+H/2)-w/2,y=Y(o.P),b=Y(0),r=Math.min(4,w/2,b-y);
+      el("path",{d:`M${x},${b}V${y+r}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}V${b}z`,fill:"var(--s1)"},g.svg)}
+  }else for(const [k,,cor] of g.s){
+    if(g.pts){for(const o of g.L)if(o[k]!=null)el("circle",{cx:X(o.t),cy:Y(o[k]),r:2,fill:`var(${cor})`},g.svg);continue}
+    let d="",ant=null;
+    for(const o of g.L){if(o[k]==null){ant=null;continue}
+      d+=(ant!=null&&o.t-ant<=30*60e3?"L":"M")+X(o.t).toFixed(1)+","+Y(o[k]).toFixed(1);ant=o.t}
+    el("path",{d,fill:"none",stroke:`var(${cor})`,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},g.svg);
+    if(g.w){const u=g.L.findLast(o=>o[k]!=null);if(u){el("circle",{cx:X(u.t),cy:Y(u[k]),r:4,fill:`var(${cor})`,stroke:"var(--sf)","stroke-width":2},g.svg);
+      const t=el("text",{x:X(u.t)+8,y:Y(u[k])+4},g.svg);t.textContent=nf(u[k]);t.style.fill="var(--tx)"}}
+  }
+  g.mira=el("g",{},g.svg);
+  if(g.s.length===1){
+    const mx=Math.max(...vals),mn=Math.min(...vals);
+    g.res.textContent=!vals.length||g.pts?"":g.bar?`Total: ${nf(vals.reduce((a,b)=>a+b,0))} mm`:`Mín. ${nf(mn)} · Máx. ${nf(mx)}`;
+  }
+  g.svg.setAttribute("aria-label",`${g.tit}. ${g.s.length===1?g.res.textContent:""} Use as setas para percorrer os valores.`);
+}
+function mostrar(g,x){
+  if(!g.L?.length)return;let b=0,bd=1/0;
+  g.L.forEach((o,i)=>{const d=Math.abs(g.X(o.t+(g.bar?H/2:0))-x);if(d<bd){bd=d;b=i}});ponto(g,b);
+}
+function ponto(g,i){
+  g.i=i;const o=g.L[i],x=g.X(o.t+(g.bar?H/2:0));g.mira.replaceChildren();
+  el("line",{x1:x,x2:x,y1:g.m.t,y2:g.A-g.m.b,stroke:"var(--ax)"},g.mira);
+  g.tip.replaceChildren();
+  h("div",g.bar?`${quando(o.t)} às ${fd(o.t+H,{hour:"2-digit",minute:"2-digit"})}`:quando(o.t),g.tip);
+  for(const [k,n,cor] of g.s){
+    const l=h("div",null,g.tip);
+    if(o[k]!=null&&!g.bar)el("circle",{cx:x,cy:g.Y(o[k]),r:4,fill:`var(${cor})`,stroke:"var(--sf)","stroke-width":2},g.mira);
+    h("strong",o[k]==null?"sem valor":g.pts?`${rumo(o[k])} (${nf(o[k],0)}°)`:`${nf(o[k])} ${g.un}`,l);
+    if(g.s.length>1)l.append(" "+n.toLowerCase());
+  }
+  g.tip.hidden=false;const w=g.tip.offsetWidth,fr=g.fig.getBoundingClientRect(),sr=g.svg.getBoundingClientRect(),off=sr.left-fr.left;
+  g.tip.style.left=Math.max(4,Math.min(g.fig.clientWidth-w-4,off+x+(x>g.W/2?-w-10:10)))+"px";g.tip.style.top=sr.top-fr.top+4+"px";
+}
+function render(){
+  if(!dados.length)return;
+  const x1=dados.at(-1).t,x0=x1-(+document.querySelector("#per input:checked").value)*24*H;
+  vista=dados.filter(o=>o.t>x0);G.forEach(g=>desenhar(g,x0,x1));if($("det").open)tabela();
+}
+function tabela(){
+  const t=$("tab");t.replaceChildren();const r=h("tr",null,h("thead",null,t));
+  ["Data e hora","Temp. (°C)","Humidade (%)","Vento (m/s)","Direção","Rajada (m/s)","Precip. (mm)"].forEach(x=>h("th",x,r).scope="col");
+  const b=h("tbody",null,t);
+  for(const o of [...vista].reverse()){const l=h("tr",null,b);
+    [quando(o.t),nf(o.T),nf(o.H),nf(o.V),o.D==null?"–":`${rumo(o.D)} ${nf(o.D,0)}°`,nf(o.R),nf(o.P)].forEach(x=>h("td",x,l))}
+}
+function agora(){
+  const u=dados.at(-1),d=dados.filter(o=>o.t>u.t-24*H),n=$("now");n.replaceChildren();
+  const p=d.filter(o=>o.P!=null);
+  [["Temperatura",nf(u.T),"°C"],["Humidade relativa",nf(u.H,0),"%"],["Vento médio",nf(u.V),"m/s"+(u.D!=null?" de "+rumo(u.D):"")],["Rajada",nf(u.R),"m/s"],["Chuva em 24 h",p.length?nf(p.reduce((a,o)=>a+o.P,0)):"–","mm"]]
+  .forEach(([a,v,un],i)=>{const e=h("div",null,n);if(!i)e.className="hero";h("span",a,e);const b=h("b",v,e);b.append(" ");h("small",un,b)});
+  $("hora").textContent="Última leitura: "+fd(u.t,{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const hs=(Date.now()-u.t)/H;
+  if(hs>3){$("aviso").hidden=false;$("aviso").textContent=`Estes dados não são recentes: a última leitura recebida tem ${hs<48?Math.round(hs)+" horas":Math.round(hs/24)+" dias"}.`}
+  else $("aviso").hidden=true;
+}
+async function carregar(){
+  try{
+    const r=await fetch("dados/planalto.csv?t="+Math.floor(Date.now()/6e4),{cache:"no-store"});
+    if(!r.ok)throw 0;const d=ler(await r.text());if(!d.length)throw 0;
+    dados=d;agora();render();
+  }catch(e){if(!dados.length)$("hora").textContent="Não foi possível carregar os dados. Tente recarregar a página."}
+}
+$("per").addEventListener("change",render);$("det").addEventListener("toggle",()=>$("det").open&&tabela());
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,150)});
+carregar();setInterval(carregar,15*60e3);
+</script>
+</body>
+</html>
